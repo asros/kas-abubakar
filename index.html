@@ -463,16 +463,32 @@ function mulai(d) {
   render();
 }
 (function () {
+  // 1) data tersimpan di HP (instan), 2) salinan data.json dari GitHub (cepat),
+  // 3) data terbaru dari Apps Script di belakang layar.
+  var kunci = function (d) { return d && d.tx ? JSON.stringify([d.saldoAwal, d.tx, d.rekening, d.adaWa]) : ''; };
+  var tampil = '', liveSudah = false;
+  var pakai = function (d, sumber) {
+    if (!d || !d.tx) return false;
+    var k = kunci(d);
+    S.dariSimpanan = sumber !== 'live';
+    if (k !== tampil || sumber === 'live') { tampil = k; mulai(d); }
+    return true;
+  };
   var simpan = null;
   try { simpan = JSON.parse(localStorage.getItem(SIMPAN) || 'null'); } catch (e) {}
-  if (simpan && simpan.tx) { S.dariSimpanan = true; mulai(simpan); }
+  pakai(simpan, 'hp');
+  var salinan = fetch('data.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (!liveSudah) pakai(d, 'salinan'); return d; }).catch(function () { return null; });
   api({ api: 'laporan' }).then(function (d) {
-    S.dariSimpanan = false;
+    liveSudah = true;
     try { localStorage.setItem(SIMPAN, JSON.stringify(d)); } catch (e) {}
-    mulai(d);
+    pakai(d, 'live');
   }).catch(function () {
-    if (simpan && simpan.tx) { S.dariSimpanan = false; render(); toast('Belum bisa memperbarui. Menampilkan data terakhir yang tersimpan.'); }
-    else gagal();
+    salinan.then(function (d) {
+      if (S.data) { S.dariSimpanan = false; render(); }
+      else if (!pakai(d, 'salinan')) gagal();
+      else { S.dariSimpanan = false; render(); }
+    });
   });
 })();
 </script>

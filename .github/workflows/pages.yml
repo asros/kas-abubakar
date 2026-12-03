@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Salinan data diperbarui tiap 15 menit (jadwal GitHub bisa terlambat beberapa menit).
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: read
@@ -12,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -22,13 +25,29 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Buat config.js dari secret
+      - name: Siapkan file halaman dan config.js
         env:
           KAS_API_URL: ${{ secrets.KAS_API_URL }}
         run: |
           mkdir -p _site
           cp index.html logo.png logo-white.png preview.png icon.png _site/
           printf 'window.KAS_CONFIG = { api: %s };\n' "$(jq -Rn --arg v "$KAS_API_URL" '$v')" > _site/config.js
+      - name: Ambil salinan data terbaru (data.json)
+        env:
+          KAS_API_URL: ${{ secrets.KAS_API_URL }}
+        run: |
+          ok=0
+          for i in 1 2 3; do
+            if curl -sL --max-time 60 "$KAS_API_URL?api=laporan" -o data.tmp && jq -e '.tx | length >= 0' data.tmp >/dev/null 2>&1; then ok=1; break; fi
+            sleep 15
+          done
+          if [ "$ok" = 1 ]; then
+            jq -c --arg s "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '. + {salinan: $s}' data.tmp > _site/data.json
+            echo "Data baru: $(jq '.tx | length' _site/data.json) transaksi"
+          else
+            echo "Apps Script tidak menjawab, memakai salinan sebelumnya"
+            curl -sfL "https://asros.github.io/kas-abubakar/data.json" -o _site/data.json || echo '{}' > _site/data.json
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
