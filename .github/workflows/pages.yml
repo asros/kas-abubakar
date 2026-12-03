@@ -1,0 +1,37 @@
+name: Terbitkan halaman
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buat config.js dari secret
+        env:
+          KAS_API_URL: ${{ secrets.KAS_API_URL }}
+        run: |
+          mkdir -p _site
+          cp index.html logo.png preview.png icon.png _site/
+          printf 'window.KAS_CONFIG = { api: %s };\n' "$(jq -Rn --arg v "$KAS_API_URL" '$v')" > _site/config.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
