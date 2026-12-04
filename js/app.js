@@ -44,10 +44,13 @@ var P = {
   chat: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   quran: '<path d="M3 5.5c3-1 6-.6 9 1.5 3-2.1 6-2.5 9-1.5v9c-3-1-6-.6-9 1.5-3-2.1-6-2.5-9-1.5z"/><path d="M12 7v9"/><path d="M7 21l10-3.5M17 21L7 17.5"/>',
+  // kerudung dan peci: dari Hugeicons (koleksi gratis, lisensi MIT) lewat Iconify; peci tanpa jenggot dan kerah disambung.
+  kerudung: '<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5a3 3 0 0 0-3 3v2a3 3 0 1 0 6 0V8a3 3 0 0 0-3-3Z"/><path d="M15 10c0 2.5-.32 4.4-3.733 6S7 19.833 7 21"/><path stroke-linecap="round" d="M9 8h6"/><path d="M17.802 7.519C17.802 4.47 15.205 2 12 2S6.198 4.47 6.198 7.519c0 2.098-.738 5.95-3.14 8.916c-.747.923-1.12 1.384-1.05 1.809c.072.425.472.685 1.272 1.205c5.236 3.401 12.204 3.401 17.44 0c.8-.52 1.2-.78 1.271-1.205c.072-.425-.302-.886-1.05-1.81c-2.4-2.965-3.139-6.817-3.139-8.915Z"/></g>',
+  peci: '<g fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="m15.5 9.058l.421-2.155C16.416 4.366 14.523 2 12 2S7.584 4.366 8.079 6.903l.42 2.155C8.834 10.768 10.3 12 12 12c1.702 0 3.167-1.231 3.5-2.942Z"/><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M10 14c-3.244.927-4.865 1.39-5.854 2.584a5 5 0 0 0-.271.36C3.117 18.048 3.014 19.458 3 22m11-8c3.244.927 4.865 1.39 5.854 2.584q.144.174.271.36c.759 1.105.861 2.515.875 5.056"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 6h8"/><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M10 11.6V14l2 2.4 2-2.4v-2.4M12 16.4V20"/></g>',
   uluran: '<path d="M12 11.5s-3.5-2.2-3.5-4.7A1.9 1.9 0 0 1 12 5.6a1.9 1.9 0 0 1 3.5 1.2c0 2.5-3.5 4.7-3.5 4.7z"/><path d="M2 14h3.5l4 1.6h3.2a1.4 1.4 0 0 1 0 2.8H9"/><path d="M5.5 20H10l7.6-3.6a1.5 1.5 0 0 0-1.1-2.8L13 15"/>'
 };
 function svg(name, color, size, sw) {
-  return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[name] + '</svg>';
+  return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" color="' + color + '" fill="none" stroke="' + color + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[name] + '</svg>';
 }
 function ikonUntuk(x) {
   var s = (x.d + ' ' + (x.je || '')).toLowerCase();
@@ -326,7 +329,7 @@ function hariTeks(h, pendek) {
 }
 function jamMulai(j) { return String(j || '').split(/\s+sampai\s+|\s*[-–]\s*/)[0]; }
 function warnaPrg(p) { var rutin = daftarProgram().filter(function (x) { return x.jenis === 'rutin'; }); return WARNA_PRG[Math.max(0, rutin.indexOf(p)) % WARNA_PRG.length]; }
-function ikonPrg(p) { if (p.jenis === 'dana') return 'uluran'; var n = p.nama.toLowerCase(); return /tpq|tpa|anak|iqro|ummi/.test(n) ? 'quran' : /tahsin|kajian|ta.lim|ngaji/.test(n) ? 'orang' : 'cal'; }
+function ikonPrg(p) { if (p.jenis === 'dana') return 'uluran'; var n = p.nama.toLowerCase(); return /tpq|tpa|anak|iqro|ummi/.test(n) ? 'quran' : /ibu|wanita|muslimah|akhwat|putri/.test(n) ? 'kerudung' : /bapak|pria|ikhwan|putra/.test(n) ? 'peci' : /tahsin|kajian|ta.lim|ngaji/.test(n) ? 'orang' : 'cal'; }
 function hariIniAda(p) { return p.jenis === 'rutin' && (p.hari || []).indexOf(hariIniNama()) >= 0; }
 function persen(p) { return p.target ? Math.min(100, Math.round(p.terkumpul / p.target * 100)) : 0; }
 function progres(p, kelas) { return '<div class="prog' + (kelas ? ' ' + kelas : '') + '"><div style="width:' + persen(p) + '%"></div></div>'; }
@@ -337,16 +340,24 @@ var GRADASI_PRG = ['linear-gradient(135deg,#EAF3FD,#C9DEF6)', 'linear-gradient(1
 function gradasiPrg(p) { var rutin = daftarProgram().filter(function (x) { return x.jenis === 'rutin'; }); return GRADASI_PRG[Math.max(0, rutin.indexOf(p)) % GRADASI_PRG.length]; }
 function stripProgram(prog) {
   if (!prog || !prog.length) return '';
-  var h = '<div class="sec ps"><span class="t">Program berjalan</span></div><div class="pstrip" role="list">';
-  prog.forEach(function (p) {
-    if (p.jenis === 'dana') {
-      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:linear-gradient(135deg,#EEF7F6,#CFE7E3)"><span class="bg-ik">' + svg('uluran', '#0F766E', 96) + '</span><span class="r"><span class="m"><span class="t" style="color:#0F766E">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
-    } else {
-      var w = warnaPrg(p);
-      h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:' + gradasiPrg(p) + '"><span class="bg-ik">' + svg(ikonPrg(p), w[1], 96) + '</span><span class="m"><span class="t" style="color:' + w[1] + '">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
-    }
+  var dana = prog.filter(function (p) { return p.jenis === 'dana'; }), rutin = prog.filter(function (p) { return p.jenis === 'rutin'; });
+  var h = '<div class="sec ps"><span class="t">Program berjalan</span></div>';
+  // penggalangan dana: kartu unggulan selebar layar, paling menonjol
+  dana.forEach(function (p) {
+    h += '<div class="pdu" role="button" tabindex="0" data-act="prg" data-id="' + p.id + '"><span class="bg-ik">' + svg('uluran', '#064E48', 180, .85) + '</span>';
+    h += '<span class="t">' + esc(p.nama) + '</span>';
+    if (p.target) h += '<span class="bar"><span style="width:' + persen(p) + '%"></span></span>';
+    h += '<span class="bawah"><span><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) + ' · ' + persen(p) + '%' : ' terkumpul') + '</span><button class="pill" data-act="ikut" data-id="' + p.id + '">Ikut berwakaf</button></span></div>';
   });
-  return h + '</div><div class="sep"></div>';
+  if (rutin.length) {
+    h += '<div class="pstrip" role="list"' + (dana.length ? ' style="margin-top:12px"' : '') + '>';
+    rutin.forEach(function (p) {
+      var w = warnaPrg(p);
+      h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:' + gradasiPrg(p) + '"><span class="bg-ik">' + svg(ikonPrg(p), w[1], 96, 1.5) + '</span><span class="m"><span class="t" style="color:' + w[1] + '">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
+    });
+    h += '</div>';
+  }
+  return h + '<div class="sep"></div>';
 }
 
 function kartuDanaBesar(p) {
@@ -654,6 +665,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'wa') bukaWa(el);
 });
 document.addEventListener('keydown', function (e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pdu')) { e.preventDefault(); bukaPrg(e.target.dataset.id); return; }
   if (e.key !== 'Escape') return;
   if (document.querySelector('.lembar-bg.ikut')) mundurIkut();
   else if (S.detail != null || document.querySelector('.viewer')) mundur();

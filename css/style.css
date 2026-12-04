@@ -275,3 +275,13 @@
   .pk .bg-ik { position: absolute; right: -10px; bottom: -16px; opacity: .2; pointer-events: none; line-height: 0; }
   .pk .m, .pk .r, .pk .prog { position: relative; }
   .pk.dana .prog { margin-right: 84px; }
+  /* penggalangan dana: kartu unggulan di beranda */
+  .pdu { position: relative; overflow: hidden; margin: 10px 16px 0; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #0F766E 0%, #17A091 100%); box-shadow: 0 4px 12px rgba(15,118,110,.25); color: #fff; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+  .pdu .bg-ik { position: absolute; right: -22px; top: -36px; opacity: .45; pointer-events: none; line-height: 0; }
+  .pdu .t, .pdu .bar, .pdu .bawah { position: relative; }
+  .pdu .t { font-size: 17px; font-weight: 700; }
+  .pdu .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; margin-right: 70px; }
+  .pdu .bar span { display: block; height: 100%; background: #fff; border-radius: 3px; }
+  .pdu .bawah { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.9); }
+  .pdu .bawah b { color: #fff; }
+  .pdu .pill { background: #fff; color: var(--teal); font-weight: 700; height: 32px; }
