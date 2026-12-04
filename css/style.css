@@ -30,8 +30,8 @@
   .sheet { flex-grow: 1; background: #fff; border-radius: 20px 20px 0 0; margin-top: -24px; padding-bottom: 8px; }
   .chips { display: flex; gap: 8px; overflow-x: auto; margin: 14px 16px 0; padding: 0 0 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chip { flex-shrink: 0; height: 36px; padding: 0 16px; border-radius: 18px; border: none; background: var(--chip); color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
-  .chip[aria-pressed="true"] { background: var(--teal); color: #fff; font-weight: 600; }
+  .chip { flex-shrink: 0; height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid #DDE1E4; background: #fff; color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
   .sum { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 14px; }
   .sum-row { display: flex; gap: 12px; }
   .io { flex: 1; display: flex; gap: 10px; align-items: center; min-width: 0; }
@@ -203,7 +203,7 @@
   .pk .t { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; white-space: nowrap; }
   .pk .s { font-size: 12px; color: #4B5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pk .s b { color: var(--ink); }
-  .pk.dana { width: 244px; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; }
+  .pk.dana { width: 272px; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; }
   .pk.dana .r { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .pk.dana .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .hari-ini { font-size: 10px; font-weight: 700; color: #9A3412; background: #FEF3C7; border-radius: 8px; padding: 1px 6px; flex-shrink: 0; line-height: 14px; }
@@ -264,3 +264,8 @@
   .p-bar { position: sticky; bottom: 0; margin-top: auto; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
   .p-list + .p-bar, .p-ket + .p-bar { margin-top: auto; }
   .dsheet > .p-list:last-of-type { margin-bottom: 16px; }
+  /* blok abu-abu di bawah tab: chip, ringkasan, grafik per jenis */
+  .abu { background: var(--band); padding-top: 14px; }
+  .abu .chips { margin: 0 16px; }
+  .abu .ringkas { margin-top: 0; }
+  .abu .stack { padding: 4px 16px 14px; }

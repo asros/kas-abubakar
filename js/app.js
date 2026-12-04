@@ -42,7 +42,9 @@ var P = {
   lokasi: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   koin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/>',
   chat: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z"/>',
-  chev: '<path d="M9 6l6 6-6 6"/>'
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  quran: '<path d="M3 5.5c3-1 6-.6 9 1.5 3-2.1 6-2.5 9-1.5v9c-3-1-6-.6-9 1.5-3-2.1-6-2.5-9-1.5z"/><path d="M12 7v9"/><path d="M7 21l10-3.5M17 21L7 17.5"/>',
+  uluran: '<path d="M12 11.5s-3.5-2.2-3.5-4.7A1.9 1.9 0 0 1 12 5.6a1.9 1.9 0 0 1 3.5 1.2c0 2.5-3.5 4.7-3.5 4.7z"/><path d="M2 14h3.5l4 1.6h3.2a1.4 1.4 0 0 1 0 2.8H9"/><path d="M5.5 20H10l7.6-3.6a1.5 1.5 0 0 0-1.1-2.8L13 15"/>'
 };
 function svg(name, color, size, sw) {
   return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[name] + '</svg>';
@@ -189,10 +191,19 @@ function banding(kini, lalu, namaLalu) {
 }
 function renderBulanan() {
   var list = daftarBulan(), m = S.bulan, berjalan = m === bulanIni();
-  var h = chips(list.map(function (v) { return { v: v, t: chipBulan(v) }; }), m, 'bulan');
+  var h = '<div class="abu">' + chips(list.map(function (v) { return { v: v, t: chipBulan(v) }; }), m, 'bulan');
   var tx = S.data.tx.filter(function (x) { return ym(x.t) === m; });
   var awal = saldoSebelum(m + '-01'), masuk = sum(tx, 'M'), keluar = sum(tx, 'K'), akhir = awal + masuk - keluar;
   h += ringkasBaris(masuk, keluar, berjalan ? 'Saldo berjalan' : 'Saldo akhir', akhir);
+  var jenis = perJenis(tx.filter(function (x) { return x.k === 'K'; }));
+  if (jenis.length) {
+    h += '<div class="stack"><span class="l">Pengeluaran per jenis</span><div class="bar">';
+    jenis.forEach(function (j) { h += '<div style="width:' + j.p + '%;background:' + j.c + '"></div>'; });
+    h += '</div><div class="legend">';
+    jenis.forEach(function (j) { h += '<span><span class="dot" style="background:' + j.c + '"></span>' + esc(j.n) + ' ' + jt(j.v) + '</span>'; });
+    h += '</div></div>';
+  }
+  h += '</div>';
   var kel = tx.filter(function (x) { return x.k === 'K'; });
   h += '<div class="sec" style="padding-top:22px"><span class="t">Mutasi ' + BULAN[+m.slice(5, 7) - 1] + '</span><span class="s">' + tx.length + ' transaksi</span></div>';
   if (!tx.length) return h + '<div class="empty">Belum ada transaksi di bulan ini.</div>';
@@ -222,10 +233,10 @@ function renderBulanan() {
 
 function renderTahunan() {
   var years = daftarTahun(), y = S.tahun, cur = S.data.hariIni.slice(0, 4);
-  var h = chips(years.map(function (v) { return { v: v, t: v }; }), y, 'tahun');
+  var h = '<div class="abu">' + chips(years.map(function (v) { return { v: v, t: v }; }), y, 'tahun');
   var tx = S.data.tx.filter(function (x) { return x.t.slice(0, 4) === y; });
   var awal = saldoSebelum(y + '-01-01'), masuk = sum(tx, 'M'), keluar = sum(tx, 'K'), akhir = awal + masuk - keluar;
-  h += ringkasBaris(masuk, keluar, 'Saldo akhir ' + y, akhir);
+  h += ringkasBaris(masuk, keluar, 'Saldo akhir ' + y, akhir) + '</div>';
   // grafik batang saldo akhir per bulan
   var vals = [], s = awal, lastM = y === cur ? +S.data.hariIni.slice(5, 7) : 12;
   for (var mo = 1; mo <= lastM; mo++) {
@@ -315,7 +326,7 @@ function hariTeks(h, pendek) {
 }
 function jamMulai(j) { return String(j || '').split(/\s+sampai\s+|\s*[-–]\s*/)[0]; }
 function warnaPrg(p) { var rutin = daftarProgram().filter(function (x) { return x.jenis === 'rutin'; }); return WARNA_PRG[Math.max(0, rutin.indexOf(p)) % WARNA_PRG.length]; }
-function ikonPrg(p) { if (p.jenis === 'dana') return 'kanopi'; var n = p.nama.toLowerCase(); return /tpq|tpa|anak|iqro|ummi/.test(n) ? 'book' : /tahsin|kajian|ta.lim|ngaji/.test(n) ? 'orang' : 'cal'; }
+function ikonPrg(p) { if (p.jenis === 'dana') return 'uluran'; var n = p.nama.toLowerCase(); return /tpq|tpa|anak|iqro|ummi/.test(n) ? 'quran' : /tahsin|kajian|ta.lim|ngaji/.test(n) ? 'orang' : 'cal'; }
 function hariIniAda(p) { return p.jenis === 'rutin' && (p.hari || []).indexOf(hariIniNama()) >= 0; }
 function persen(p) { return p.target ? Math.min(100, Math.round(p.terkumpul / p.target * 100)) : 0; }
 function progres(p, kelas) { return '<div class="prog' + (kelas ? ' ' + kelas : '') + '"><div style="width:' + persen(p) + '%"></div></div>'; }
@@ -329,7 +340,7 @@ function stripProgram(prog) {
   var h = '<div class="sec ps"><span class="t">Program berjalan</span></div><div class="pstrip" role="list">';
   prog.forEach(function (p) {
     if (p.jenis === 'dana') {
-      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:linear-gradient(135deg,#EEF7F6,#CFE7E3)"><span class="r"><span class="c">' + svg('kanopi', '#0F766E', 22) + '</span><span class="m"><span class="t" style="color:#0F766E">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
+      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:linear-gradient(135deg,#EEF7F6,#CFE7E3)"><span class="r"><span class="c">' + svg('uluran', '#0F766E', 22) + '</span><span class="m"><span class="t" style="color:#0F766E">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
     } else {
       var w = warnaPrg(p);
       h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:' + gradasiPrg(p) + '"><span class="c">' + svg(ikonPrg(p), w[1], 22) + '</span><span class="m"><span class="t" style="color:' + w[1] + '">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
