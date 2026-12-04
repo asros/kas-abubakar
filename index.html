@@ -78,6 +78,12 @@
   .tx .t { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tx .s { font-size: 12px; color: var(--muted); }
   .tx .a { font-size: 15px; font-weight: 600; flex-shrink: 0; }
+  .seg { display: flex; gap: 6px; padding: 10px 16px 2px; }
+  .seg button { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+  .cmp { font-size: 11px; color: var(--muted); }
+  .insight { margin: 16px 16px 0; padding: 12px 14px; border-radius: 12px; background: var(--band); font-size: 13px; line-height: 1.5; color: var(--body); }
+  .insight b { color: var(--ink); font-weight: 600; }
   .more { display: block; width: 100%; padding: 14px 16px; border: none; border-bottom: 1px solid var(--line); background: #fff; color: var(--teal); font-size: 14px; font-weight: 600; cursor: pointer; }
   .empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 14px; }
   .jrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
@@ -175,6 +181,7 @@ var P = {
   inArrow: '<path d="M17 7L7 17M7 9v8h8"/>',
   outArrow: '<path d="M7 17L17 7M9 7h8v8"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
+  clip: '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 function svg(name, color, size, sw) {
@@ -260,10 +267,10 @@ function chips(list, cur, label) {
   return h + '</div>';
 }
 
-function ringkasan(masuk, keluar, judul, sub, akhir) {
+function ringkasan(masuk, keluar, judul, sub, akhir, cmpM, cmpK) {
   var h = '<div class="sum"><div class="sum-row">';
-  h += '<div class="io"><span class="c" style="background:var(--green-bg)">' + svg('inArrow', '#157F3D', 18, 2) + '</span><span><span class="l">Pemasukan</span><br><span class="v num" style="color:var(--green)">+' + rp(masuk) + '</span></span></div>';
-  h += '<div class="io"><span class="c" style="background:var(--red-bg)">' + svg('outArrow', '#B42318', 18, 2) + '</span><span><span class="l">Pengeluaran</span><br><span class="v num" style="color:' + (keluar ? 'var(--red)' : 'var(--ink)') + '">' + (keluar ? '−' : '') + rp(keluar) + '</span></span></div>';
+  h += '<div class="io"><span class="c" style="background:var(--green-bg)">' + svg('inArrow', '#157F3D', 18, 2) + '</span><span><span class="l">Pemasukan</span><br><span class="v num" style="color:var(--green)">+' + rp(masuk) + '</span>' + (cmpM ? '<br><span class="cmp">' + cmpM + '</span>' : '') + '</span></div>';
+  h += '<div class="io"><span class="c" style="background:var(--red-bg)">' + svg('outArrow', '#B42318', 18, 2) + '</span><span><span class="l">Pengeluaran</span><br><span class="v num" style="color:' + (keluar ? 'var(--red)' : 'var(--ink)') + '">' + (keluar ? '−' : '') + rp(keluar) + '</span>' + (cmpK ? '<br><span class="cmp">' + cmpK + '</span>' : '') + '</span></div>';
   h += '</div><div class="total"><span style="display:flex;flex-direction:column;gap:2px"><span class="t">' + judul + '</span><span class="s">' + sub + '</span></span><span class="v rx num">' + rp(akhir) + '</span></div></div>';
   return h;
 }
@@ -276,12 +283,26 @@ function perJenis(kel) {
   return keys.map(function (k, i) { return { n: k, v: g[k], p: tot ? g[k] / tot * 100 : 0, c: SHADES[Math.min(i, SHADES.length - 1)] }; });
 }
 
+function banding(kini, lalu, namaLalu) {
+  if (!lalu) return '';
+  var pct = Math.round((kini - lalu) / lalu * 100);
+  if (pct === 0) return 'Sama dengan ' + namaLalu;
+  return (pct > 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% dari ' + namaLalu;
+}
 function renderBulanan() {
   var list = daftarBulan(), m = S.bulan, berjalan = m === bulanIni();
   var h = chips(list.map(function (v) { return { v: v, t: chipBulan(v) }; }), m, 'bulan');
   var tx = S.data.tx.filter(function (x) { return ym(x.t) === m; });
   var awal = saldoSebelum(m + '-01'), masuk = sum(tx, 'M'), keluar = sum(tx, 'K'), akhir = awal + masuk - keluar;
-  h += ringkasan(masuk, keluar, berjalan ? 'Saldo ' + BULAN[+m.slice(5, 7) - 1] + ' (berjalan)' : 'Saldo akhir ' + BULAN[+m.slice(5, 7) - 1], 'Saldo awal ' + rp(awal), akhir);
+  // perbandingan dengan bulan lalu (tidak untuk bulan berjalan, karena bulannya belum selesai)
+  var cmpM = '', cmpK = '';
+  var mLalu = nextMonth(m, -1);
+  if (!berjalan && list.indexOf(mLalu) >= 0) {
+    var txL = S.data.tx.filter(function (x) { return ym(x.t) === mLalu; }), nmL = BLN[+mLalu.slice(5, 7) - 1];
+    cmpM = banding(masuk, sum(txL, 'M'), nmL); cmpK = banding(keluar, sum(txL, 'K'), nmL);
+  }
+  var sub = 'Saldo awal ' + rp(awal) + (berjalan ? ' · data sampai ' + (+S.data.hariIni.slice(8, 10)) + ' ' + BLN[+S.data.hariIni.slice(5, 7) - 1] : '');
+  h += ringkasan(masuk, keluar, berjalan ? 'Saldo ' + BULAN[+m.slice(5, 7) - 1] + ' (berjalan)' : 'Saldo akhir ' + BULAN[+m.slice(5, 7) - 1], sub, akhir, cmpM, cmpK);
   var jenis = perJenis(tx.filter(function (x) { return x.k === 'K'; }));
   if (jenis.length) {
     h += '<div class="stack"><span class="l">Pengeluaran per jenis</span><div class="bar">';
@@ -290,16 +311,28 @@ function renderBulanan() {
     jenis.forEach(function (j) { h += '<span><span class="dot" style="background:' + j.c + '"></span>' + esc(j.n) + ' ' + jt(j.v) + '</span>'; });
     h += '</div></div>';
   }
+  var kel = tx.filter(function (x) { return x.k === 'K'; });
+  if (kel.length) {
+    var top = kel.reduce(function (a, x) { return x.j > a.j ? x : a; }, kel[0]);
+    h += '<div class="insight">Pengeluaran terbesar bulan ini: <b>' + esc(top.d) + ' Rp ' + rp(top.j) + '</b> (' + esc(top.je) + ').</div>';
+  }
   h += '<div class="sec"><span class="t">Mutasi ' + BULAN[+m.slice(5, 7) - 1] + '</span><span class="s">' + tx.length + ' transaksi</span></div>';
   if (!tx.length) return h + '<div class="empty">Belum ada transaksi di bulan ini.</div>';
-  var urut = tx.slice().sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
+  var f = S.filter || 'semua';
+  var nM = tx.length - kel.length, nK = kel.length;
+  h += '<div class="seg" role="group" aria-label="Saring mutasi">' +
+    '<button data-act="filter" data-v="semua" aria-pressed="' + (f === 'semua') + '">Semua</button>' +
+    '<button data-act="filter" data-v="M" aria-pressed="' + (f === 'M') + '">Masuk ' + nM + '</button>' +
+    '<button data-act="filter" data-v="K" aria-pressed="' + (f === 'K') + '">Keluar ' + nK + '</button></div>';
+  var urut = tx.filter(function (x) { return f === 'semua' || x.k === f; }).sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : 0; });
   S.urutan = urut.filter(function (x) { return x.k === 'K'; });
+  if (!urut.length) return h + '<div class="empty">Tidak ada transaksi ' + (f === 'M' ? 'masuk' : 'keluar') + ' di bulan ini.</div>';
   var tampil = S.semua ? urut : urut.slice(0, TAMPIL), hari = '';
   tampil.forEach(function (x) {
     if (x.t !== hari) { hari = x.t; h += '<div class="day">' + tglPanjang(x.t) + '</div>'; }
     var masukRow = x.k === 'M';
     var inner = '<span class="c" style="background:' + (masukRow ? 'var(--green-bg)' : 'var(--icon-bg)') + '">' + svg(ikonUntuk(x), masukRow ? '#157F3D' : '#0F766E') + '</span>' +
-      '<span class="m"><span class="t">' + esc(x.d) + '</span><span class="s">' + (masukRow ? 'Pemasukan' : esc(x.je)) + '</span></span>' +
+      '<span class="m"><span class="t">' + esc(x.d) + '</span><span class="s">' + (masukRow ? 'Pemasukan' : esc(x.je) + ' · ' + (x.r ? '<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:-2px">' + svg('clip', '#6B7280', 12, 2) + 'Nota</span>' : 'Tunai')) + '</span></span>' +
       '<span class="a num" style="color:' + (masukRow ? 'var(--green)' : 'var(--ink)') + '">' + (masukRow ? '+' : '−') + rp(x.j) + '</span>';
     h += masukRow ? '<div class="tx">' + inner + '</div>' : '<button class="tx" data-act="detail" data-i="' + S.urutan.indexOf(x) + '">' + inner + '</button>';
   });
@@ -443,8 +476,9 @@ document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
   var a = el.dataset.act;
   if (a === 'tab') { S.tab = el.dataset.v; S.semua = false; render(); simpanUrl(); }
-  else if (a === 'pilih') { if (S.tab === 'bulanan') S.bulan = el.dataset.v; else S.tahun = el.dataset.v; S.semua = false; render(); simpanUrl(); }
+  else if (a === 'pilih') { if (S.tab === 'bulanan') S.bulan = el.dataset.v; else S.tahun = el.dataset.v; S.semua = false; S.filter = 'semua'; render(); simpanUrl(); }
   else if (a === 'semua') { S.semua = true; render(); }
+  else if (a === 'filter') { S.filter = el.dataset.v; render(); }
   else if (a === 'infaq') { var el2 = document.getElementById('infaq'); if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (a === 'share') bagikan();
   else if (a === 'detail') bukaDetail(+el.dataset.i);
