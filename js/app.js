@@ -114,7 +114,7 @@ function render() {
   if (S.view === 'program' && !prog) S.view = 'kas';
   var h = Pasang.tampilBar() ? '<div class="pbar" role="region" aria-label="Pasang aplikasi"><button class="x" data-act="pasang-tutup" aria-label="Tutup">×</button><img src="img/app-icon2-192.png" alt=""><span class="m"><b>Pasang aplikasi Abu Bakar</b><span>Buka kas dan Dzikir dari layar utama</span></span><button class="pill" data-act="pasang">Pasang</button></div>' : '';
   h += '<div class="hero">';
-  h += '<img class="logo" src="img/logo-white.png" alt="Musholla Abu Bakar, Cluster The Trust The Oso">';
+  h += '<div class="h-top"><img class="logo" src="img/logo-white.png" alt="Musholla Abu Bakar, Cluster The Trust The Oso">' + tanggalHeader() + '</div>';
   h += '<div class="actions" role="group" aria-label="Menu">';
   h += '<button class="act" data-act="kas" aria-pressed="' + (S.view === 'kas') + '"><span class="c">' + svg('wallet', '#fff', 22) + '</span>Kas</button>';
   if (prog) h += '<button class="act" data-act="program" aria-pressed="' + (S.view === 'program') + '"><span class="c">' + svg('cal', '#fff', 22) + (programDilihat() ? '' : '<span class="baru2">Baru</span>') + '</span>Program</button>';
@@ -293,6 +293,29 @@ function footer() {
   }
   return h;
 }
+
+// ---------- tanggal di header (dihitung di HP) ----------
+var BULAN_H = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'];
+function tanggalHijriah(d) {
+  var cal = ['islamic-umalqura', 'islamic'];
+  for (var i = 0; i < cal.length; i++) {
+    try {
+      var f = new Intl.DateTimeFormat('en-u-ca-' + cal[i], { day: 'numeric', month: 'numeric', year: 'numeric' });
+      if (f.resolvedOptions().calendar.indexOf('islamic') !== 0) continue;
+      var o = {}; f.formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
+      var m = +o.month, y = parseInt(o.year, 10);
+      if (m >= 1 && m <= 12 && y > 1400) return +o.day + ' ' + BULAN_H[m - 1] + ' ' + y + ' H';
+    } catch (e) {}
+  }
+  return '';
+}
+function tanggalHeader() {
+  var d = new Date(), hr = HARI[d.getDay()];
+  var masehi = hr + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+  var hj = tanggalHijriah(d);
+  return '<span class="h-tgl"><b>' + masehi + '</b>' + (hj ? '<span>' + hj + '</span>' : '') + '</span>';
+}
+(function () { var el = document.querySelector('.h-tgl'); if (el) el.outerHTML = tanggalHeader(); })();
 
 // ---------- program ----------
 function hariIniNama() { var t = S.data.hariIni; return HARI[new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)).getDay()]; }
