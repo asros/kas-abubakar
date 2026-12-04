@@ -147,9 +147,36 @@
     var n = D.data.dzikir.length, j = D.i + arah;
     if (j < 0) return;
     if (j >= n) return selesai();
+    var lama = document.querySelector('#dz .dsheet'), r = lama && lama.getBoundingClientRect();
+    var klon = lama && !kurangiGerak() ? lama.cloneNode(true) : null;
     D.i = j; D.hitung = 0; D.buka = {};
     var s = simpanan(); if (!s.petunjukGeser) { s.petunjukGeser = 1; tulis(s); }
     tampilBaca(true);
+    if (klon) balikHalaman(klon, r, arah);
+  }
+
+  function kurangiGerak() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  // Halaman lama digambar di atas halaman baru, lalu dibalik seperti halaman buku.
+  // Berikutnya: berporos di tepi kiri. Sebelumnya: berporos di tepi kanan.
+  function balikHalaman(klon, r, arah) {
+    [].forEach.call(document.querySelectorAll('.dz-flip-wadah, .dz-flip-bawah'), function (x) { x.remove(); });
+    var bar = document.querySelector('#dz .dz-bar');
+    var atas = Math.max(r.top, 0), bawah = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    if (bawah - atas < 40) return;
+    [].forEach.call(klon.querySelectorAll('.dz-bar, [id]'), function (x) { if (x.classList.contains('dz-bar')) x.remove(); else x.removeAttribute('id'); });
+    klon.style.cssText = 'position:absolute;left:0;right:0;top:' + (r.top - atas) + 'px;margin:0;border-radius:0';
+    var gaya = 'left:' + r.left + 'px;top:' + atas + 'px;width:' + r.width + 'px;height:' + (bawah - atas) + 'px';
+    var bayang = document.createElement('div'); bayang.className = 'dz-flip-bawah'; bayang.style.cssText = gaya;
+    // wadah memotong halaman yang sedang dibalik supaya tidak menutupi judul dan tombol hitung
+    var wadah = document.createElement('div'); wadah.className = 'dz-flip-wadah'; wadah.style.cssText = gaya;
+    var hal = document.createElement('div'); hal.className = 'dz-flip' + (arah < 0 ? ' prev' : '');
+    hal.style.borderRadius = r.top > atas - 1 ? '20px 20px 0 0' : '0';
+    hal.appendChild(klon); wadah.appendChild(hal);
+    document.body.appendChild(bayang); document.body.appendChild(wadah);
+    var bersih = function () { wadah.remove(); bayang.remove(); };
+    hal.addEventListener('animationend', function (ev) { if (ev.target === hal) bersih(); });
+    setTimeout(bersih, 700);
   }
 
   function selesai() {
