@@ -109,6 +109,7 @@
   .kutip .kar { font-size: 20px; font-weight: 500; color: var(--teal); text-align: left; }
   .kutip .s { font-size: 12px; color: var(--muted); }
   .hormat { margin-top: 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .f-pasang { border-top: 1px solid var(--line); margin-bottom: 24px; }
   .hormat b { color: var(--ink); font-weight: 600; }
   .pbar { position: sticky; top: 0; z-index: 5; height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 4px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
   .pbar .x { width: 32px; height: 32px; border: none; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; flex-shrink: 0; padding: 0; }
@@ -488,6 +489,10 @@ function footer() {
   h += '<div class="tutup"><span class="t">Terima kasih</span><p class="p">' + esc(INTRO_FOOT) + '</p>';
   h += '<div class="kutip"><span class="kar rx" lang="ar" dir="rtl">جزاكم الله خيرا كثيرا</span><span class="s">Semoga Allah membalas dengan kebaikan yang banyak</span></div>';
   h += '<span class="hormat">Hormat kami,<br><b>Takmir Musholla Cluster The Trust</b></span></div>';
+  // Bar atas sudah ditutup: tawaran pasang pindah ke paling bawah, tidak menempel.
+  if (!Pasang.terpasang() && !Pasang.tampilBar()) {
+    h += '<button class="tx f-pasang" data-act="pasang"><span class="c" style="overflow:hidden"><img src="app-icon-192.png" alt="" width="40" height="40"></span><span class="m"><span class="t">Pasang aplikasi di HP</span><span class="s">Buka kas dan Dzikir dari layar utama</span></span>' + chev + '</button>';
+  }
   return h;
 }
 
@@ -549,6 +554,7 @@ var Pasang = (function () {
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tawaran = e; });
   window.addEventListener('appinstalled', function () {
     tawaran = null; var b = document.querySelector('.pbar'); if (b) b.remove();
+    var f = document.querySelector('.f-pasang'); if (f) f.remove();
     toast('Aplikasi terpasang di layar utama');
   });
   var ua = navigator.userAgent || '';
@@ -593,6 +599,7 @@ var Pasang = (function () {
   function tutupBar() {
     try { localStorage.setItem(KUNCI_TUTUP, String(Date.now())); } catch (e) {}
     var b = document.querySelector('.pbar'); if (b) b.remove();
+    if (window.S && S.data) render();
   }
   return { mulai: mulai, tutup: tutup, terpasang: terpasang, tampilBar: tampilBar, tutupBar: tutupBar };
 })();
