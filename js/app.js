@@ -11,7 +11,7 @@ var INTRO_FOOT = "Kami mengucapkan terima kasih kepada seluruh jamaah dan donatu
 var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 var SHADES = ['#0F766E', '#2E9C91', '#5DB5AB', '#94CEC7', '#C5E5E1', '#DDEFEC'];
-var TAMPIL = 6;
+var TAMPIL = 5;
 
 var S = { data: null, tab: AWAL.tab, view: 'kas', bulan: '', tahun: '', semua: false, foto: {}, urutan: [], detail: null, prg: null, dariSimpanan: false };
 var HARI = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -124,13 +124,13 @@ function render() {
   h += '</div></div><div class="sheet">';
   if (S.view === 'program') h += renderProgram(prog);
   else {
-    h += stripProgram(prog) + (window.Dzikir ? Dzikir.banner() : '');
+    h += (window.Dzikir ? Dzikir.banner() : '') + stripProgram(prog);
     h += '<div class="lap" id="laporan">Laporan kas</div>';
     h += '<div class="saldo"><span class="m"><span class="t">Saldo kas saat ini</span><span class="s">' + statusData() + '</span></span><span class="v rx num">Rp ' + rp(saldoKini()) + '</span></div>';
-    h += '<div class="seg2" role="group" aria-label="Pilih laporan"><button data-act="tab" data-v="bulanan" aria-pressed="' + (S.tab === 'bulanan') + '">Bulanan</button><button data-act="tab" data-v="tahunan" aria-pressed="' + (S.tab === 'tahunan') + '">Tahunan</button></div>';
+    h += '<div class="tabs" role="tablist" aria-label="Pilih laporan"><button role="tab" data-act="tab" data-v="bulanan" aria-selected="' + (S.tab === 'bulanan') + '">Bulanan</button><button role="tab" data-act="tab" data-v="tahunan" aria-selected="' + (S.tab === 'tahunan') + '">Tahunan</button></div>';
     h += S.tab === 'bulanan' ? renderBulanan() : renderTahunan();
   }
-  h += footer() + '</div>';
+  h += '<div class="sep"></div>' + footer() + '</div>';
   // Simpan posisi geser chip sebelum digambar ulang, supaya deretan chip tidak melompat.
   var lama = document.querySelector('.chips'), geserLama = lama ? lama.scrollLeft : null, kunciLama = S.kunciChip;
   var strip = document.querySelector('.pstrip'), geserStrip = strip ? strip.scrollLeft : 0;
@@ -160,6 +160,11 @@ function chips(list, cur, label) {
   return h + '</div>';
 }
 
+function ringkasBaris(masuk, keluar, labelAkhir, akhir) {
+  return '<div class="ringkas"><span><span class="l">Masuk</span><span class="v num" style="color:var(--green)">+' + rp(masuk) + '</span></span>' +
+    '<span><span class="l">Keluar</span><span class="v num" style="color:' + (keluar ? 'var(--red)' : 'var(--ink)') + '">' + (keluar ? '−' : '') + rp(keluar) + '</span></span>' +
+    '<span><span class="l">' + labelAkhir + '</span><span class="v num">' + rp(akhir) + '</span></span></div>';
+}
 function ringkasan(masuk, keluar, judul, sub, akhir, cmpM, cmpK) {
   var h = '<div class="sum"><div class="sum-row">';
   h += '<div class="io"><span class="c" style="background:var(--green-bg)">' + svg('inArrow', '#157F3D', 18, 2) + '</span><span><span class="l">Pemasukan</span><br><span class="v num" style="color:var(--green)">+' + rp(masuk) + '</span>' + (cmpM ? '<br><span class="cmp">' + cmpM + '</span>' : '') + '</span></div>';
@@ -187,33 +192,14 @@ function renderBulanan() {
   var h = chips(list.map(function (v) { return { v: v, t: chipBulan(v) }; }), m, 'bulan');
   var tx = S.data.tx.filter(function (x) { return ym(x.t) === m; });
   var awal = saldoSebelum(m + '-01'), masuk = sum(tx, 'M'), keluar = sum(tx, 'K'), akhir = awal + masuk - keluar;
-  // perbandingan dengan bulan lalu (tidak untuk bulan berjalan, karena bulannya belum selesai)
-  var cmpM = '', cmpK = '';
-  var mLalu = nextMonth(m, -1);
-  if (!berjalan && list.indexOf(mLalu) >= 0) {
-    var txL = S.data.tx.filter(function (x) { return ym(x.t) === mLalu; }), nmL = BLN[+mLalu.slice(5, 7) - 1];
-    cmpM = banding(masuk, sum(txL, 'M'), nmL); cmpK = banding(keluar, sum(txL, 'K'), nmL);
-  }
-  var sub = 'Saldo awal ' + rp(awal) + (berjalan ? ' · data sampai ' + (+S.data.hariIni.slice(8, 10)) + ' ' + BLN[+S.data.hariIni.slice(5, 7) - 1] : '');
-  h += ringkasan(masuk, keluar, berjalan ? 'Saldo ' + BULAN[+m.slice(5, 7) - 1] + ' (berjalan)' : 'Saldo akhir ' + BULAN[+m.slice(5, 7) - 1], sub, akhir, cmpM, cmpK);
-  var jenis = perJenis(tx.filter(function (x) { return x.k === 'K'; }));
-  if (jenis.length) {
-    h += '<div class="stack"><span class="l">Pengeluaran per jenis</span><div class="bar">';
-    jenis.forEach(function (j) { h += '<div style="width:' + j.p + '%;background:' + j.c + '"></div>'; });
-    h += '</div><div class="legend">';
-    jenis.forEach(function (j) { h += '<span><span class="dot" style="background:' + j.c + '"></span>' + esc(j.n) + ' ' + jt(j.v) + '</span>'; });
-    h += '</div>';
-    var kelM = tx.filter(function (x) { return x.k === 'K'; });
-    var top = kelM.reduce(function (a, x) { return x.j > a.j ? x : a; }, kelM[0]);
-    h += '<div class="top"><span class="l">Terbesar</span><span class="v">' + esc(top.d) + ' · <b class="num">Rp ' + rp(top.j) + '</b></span></div>';
-    h += '</div>';
-  }
+  h += ringkasBaris(masuk, keluar, berjalan ? 'Saldo berjalan' : 'Saldo akhir', akhir);
   var kel = tx.filter(function (x) { return x.k === 'K'; });
-  h += '<div class="sec"><span class="t">Mutasi ' + BULAN[+m.slice(5, 7) - 1] + '</span><span class="s">' + tx.length + ' transaksi</span></div>';
+  h += '<div class="sec" style="padding-top:22px"><span class="t">Mutasi ' + BULAN[+m.slice(5, 7) - 1] + '</span><span class="s">' + tx.length + ' transaksi</span></div>';
   if (!tx.length) return h + '<div class="empty">Belum ada transaksi di bulan ini.</div>';
-  var f = S.filter || 'semua';
+  // Filter hanya di daftar lengkap (setelah "Lihat semua transaksi"), supaya beranda tetap tenang.
+  var f = S.semua ? (S.filter || 'semua') : 'semua';
   var nM = tx.length - kel.length, nK = kel.length;
-  h += '<div class="seg" role="group" aria-label="Saring mutasi">' +
+  if (S.semua) h += '<div class="seg" role="group" aria-label="Saring mutasi">' +
     '<button data-act="filter" data-v="semua" aria-pressed="' + (f === 'semua') + '">Semua</button>' +
     '<button data-act="filter" data-v="M" aria-pressed="' + (f === 'M') + '">Masuk ' + nM + '</button>' +
     '<button data-act="filter" data-v="K" aria-pressed="' + (f === 'K') + '">Keluar ' + nK + '</button></div>';
@@ -221,15 +207,16 @@ function renderBulanan() {
   S.urutan = urut.filter(function (x) { return x.k === 'K'; });
   if (!urut.length) return h + '<div class="empty">Tidak ada transaksi ' + (f === 'M' ? 'masuk' : 'keluar') + ' di bulan ini.</div>';
   var tampil = S.semua ? urut : urut.slice(0, TAMPIL), hari = '';
+  h += '<div class="mutasi">';
   tampil.forEach(function (x) {
-    if (x.t !== hari) { hari = x.t; h += '<div class="day">' + tglPanjang(x.t) + '</div>'; }
+    if (x.t !== hari) { hari = x.t; h += '<div class="tgl">' + tglPanjang(x.t) + '</div>'; }
     var masukRow = x.k === 'M';
-    var inner = '<span class="c" style="background:' + (masukRow ? 'var(--green-bg)' : 'var(--icon-bg)') + '">' + svg(ikonUntuk(x), masukRow ? '#157F3D' : '#0F766E') + '</span>' +
-      '<span class="m"><span class="t">' + esc(x.d) + '</span><span class="s">' + (masukRow ? 'Pemasukan' : esc(x.je) + ' · ' + (x.r ? '<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:-2px">' + svg('clip', '#6B7280', 12, 2) + 'Nota</span>' : 'Tunai')) + '</span></span>' +
+    var inner = '<span class="m"><span class="t">' + esc(x.d) + '</span><span class="s">' + (masukRow ? 'Pemasukan' : esc(x.je)) + '</span></span>' +
       '<span class="a num" style="color:' + (masukRow ? 'var(--green)' : 'var(--ink)') + '">' + (masukRow ? '+' : '−') + rp(x.j) + '</span>';
-    h += masukRow ? '<div class="tx">' + inner + '</div>' : '<button class="tx" data-act="detail" data-i="' + S.urutan.indexOf(x) + '">' + inner + '</button>';
+    h += masukRow ? '<div class="mrow">' + inner + '<span class="chev"></span></div>' : '<button class="mrow" data-act="detail" data-i="' + S.urutan.indexOf(x) + '">' + inner + '<span class="chev">' + svg('chev', '#C4C9CE', 16, 2) + '</span></button>';
   });
-  if (!S.semua && urut.length > TAMPIL) h += '<button class="more" data-act="semua">Lihat ' + (urut.length - TAMPIL) + ' transaksi lainnya</button>';
+  h += '</div>';
+  if (!S.semua && urut.length > TAMPIL) h += '<button class="more" data-act="semua">Lihat semua transaksi</button>';
   return h;
 }
 
@@ -238,7 +225,7 @@ function renderTahunan() {
   var h = chips(years.map(function (v) { return { v: v, t: v }; }), y, 'tahun');
   var tx = S.data.tx.filter(function (x) { return x.t.slice(0, 4) === y; });
   var awal = saldoSebelum(y + '-01-01'), masuk = sum(tx, 'M'), keluar = sum(tx, 'K'), akhir = awal + masuk - keluar;
-  h += ringkasan(masuk, keluar, 'Saldo akhir ' + y, 'Saldo awal ' + rp(awal) + ' (1 Jan)', akhir);
+  h += ringkasBaris(masuk, keluar, 'Saldo akhir ' + y, akhir);
   // grafik batang saldo akhir per bulan
   var vals = [], s = awal, lastM = y === cur ? +S.data.hariIni.slice(5, 7) : 12;
   for (var mo = 1; mo <= lastM; mo++) {
@@ -335,15 +322,17 @@ function progres(p, kelas) { return '<div class="prog' + (kelas ? ' ' + kelas : 
 function jadwal(p, pendek) { var a = hariTeks(p.hari, pendek), b = pendek ? jamMulai(p.jam) : p.jam; return [a, b].filter(Boolean).join(pendek ? ', ' : ', '); }
 function cariPrg(id) { return (daftarProgram() || []).filter(function (p) { return String(p.id) === String(id); })[0]; }
 
+var GRADASI_PRG = ['linear-gradient(135deg,#EAF3FD,#C9DEF6)', 'linear-gradient(135deg,#FDEEF4,#F5C9DA)', 'linear-gradient(135deg,#EAF7EE,#C3E7CF)', 'linear-gradient(135deg,#FFF6E0,#F7DFA6)', 'linear-gradient(135deg,#EEF0FF,#CDD3FA)'];
+function gradasiPrg(p) { var rutin = daftarProgram().filter(function (x) { return x.jenis === 'rutin'; }); return GRADASI_PRG[Math.max(0, rutin.indexOf(p)) % GRADASI_PRG.length]; }
 function stripProgram(prog) {
   if (!prog || !prog.length) return '';
-  var h = '<div class="sec ps"><span class="t">Program musholla</span></div><div class="pstrip" role="list">';
+  var h = '<div class="sec ps"><span class="t">Program berjalan</span></div><div class="pstrip" role="list">';
   prog.forEach(function (p) {
     if (p.jenis === 'dana') {
-      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '"><span class="r"><span class="c" style="background:#fff">' + svg('kanopi', '#0F766E', 18) + '</span><span class="m"><span class="t">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
+      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:linear-gradient(135deg,#EEF7F6,#CFE7E3)"><span class="r"><span class="c">' + svg('kanopi', '#0F766E', 22) + '</span><span class="m"><span class="t" style="color:#0F766E">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
     } else {
       var w = warnaPrg(p);
-      h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '"><span class="c" style="background:' + w[0] + '">' + svg(ikonPrg(p), w[1], 18) + '</span><span class="m"><span class="t">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
+      h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:' + gradasiPrg(p) + '"><span class="c">' + svg(ikonPrg(p), w[1], 22) + '</span><span class="m"><span class="t" style="color:' + w[1] + '">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
     }
   });
   return h + '</div><div class="sep"></div>';
