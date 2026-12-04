@@ -30,7 +30,7 @@ jobs:
           KAS_API_URL: ${{ secrets.KAS_API_URL }}
         run: |
           mkdir -p _site
-          cp index.html logo.png logo-white.png preview.png icon.png icon-192.png icon-512.png apple-touch-icon.png manifest.webmanifest sw.js dzikir.js dzikir-*.json kfgqpc-hafs.woff2 FONT-LICENSE.txt _site/
+          cp index.html logo.png logo-white.png preview.png icon.png app-icon-192.png app-icon-512.png app-icon-180.png manifest.webmanifest sw.js dzikir.js dzikir-*.json kfgqpc-hafs.woff2 FONT-LICENSE.txt _site/
           printf 'window.KAS_CONFIG = { api: %s };\n' "$(jq -Rn --arg v "$KAS_API_URL" '$v')" > _site/config.js
       - name: Ambil salinan data terbaru (data.json)
         env:

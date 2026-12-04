@@ -16,9 +16,9 @@
 <meta property="og:image:alt" content="Logo Musholla Abu Bakar, Cluster The Trust The Oso">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F766E">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="app-icon-192.png">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -473,7 +473,7 @@ function footer() {
   h += '<p class="p" style="font-size:12px;color:var(--muted);line-height:1.55">Mohon konfirmasi setelah melakukan transfer untuk memudahkan pencatatan, karena saat ini belum tersedia rekening khusus atas nama musholla.</p>';
   if (S.data.adaWa) h += '<button class="btn" data-act="wa">Konfirmasi via WhatsApp</button>';
   h += '</div>';
-  if (!Pasang.terpasang()) h += '<button class="pasang" data-act="pasang"><img src="icon-192.png" alt=""><span><b>Pasang aplikasi di HP</b><small>Buka laporan kas dan Dzikir langsung dari layar utama</small></span></button>';
+  if (!Pasang.terpasang()) h += '<button class="pasang" data-act="pasang"><img src="app-icon-192.png" alt=""><span><b>Pasang aplikasi di HP</b><small>Buka laporan kas dan Dzikir langsung dari layar utama</small></span></button>';
   h += '<div class="sign">Takmir Musholla Cluster The Trust</div>';
   return h;
 }
