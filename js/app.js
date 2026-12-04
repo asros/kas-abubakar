@@ -136,6 +136,7 @@ function render() {
   var strip = document.querySelector('.pstrip'), geserStrip = strip ? strip.scrollLeft : 0;
   document.getElementById('app').innerHTML = h;
   var st2 = document.querySelector('.pstrip'); if (st2) st2.scrollLeft = geserStrip;
+  amatiWaInfaq();
   var c = document.querySelector('.chips'), sel = c && c.querySelector('.chip[aria-pressed="true"]');
   S.kunciChip = S.tab;
   if (c && sel) {
@@ -391,6 +392,7 @@ function bukaPrg(id, dariRiwayat) {
   document.getElementById('layer').innerHTML = h;
   document.body.style.overflow = 'hidden';
   muatFotoPrgSemua();
+  if (p.wa) siapkanWa('p' + p.id, { api: 'wa', program: p.id });
 }
 function daftarMasuk(p, semua) {
   if (!p.masuk || !p.masuk.length) return '<div class="empty" style="padding:20px 16px">Belum ada wakaf masuk. Jadilah yang pertama.</div>';
@@ -428,11 +430,25 @@ function muatFotoPrgSemua() {
     api({ api: 'foto', program: id }, 20000).then(function (f) { S.foto['p' + id] = f; if (document.body.contains(el)) show(f); }).catch(function () {});
   });
 }
-function bukaWaPrg(btn) {
-  var w = window.open('', '_blank'); btn.disabled = true;
-  api({ api: 'wa', program: btn.dataset.id }).then(function (d) { btn.disabled = false; if (w) w.location.href = d.url; else location.href = d.url; })
-    .catch(function () { btn.disabled = false; if (w) w.close(); toast('WhatsApp belum bisa dibuka, coba lagi.'); });
+// Link WhatsApp disiapkan lebih dulu (saat halaman program dibuka atau baris infaq terlihat),
+// supaya saat tombol diketuk WhatsApp langsung terbuka tanpa halaman kosong.
+var WA = {};
+function siapkanWa(kunci, params) {
+  if (WA[kunci]) return WA[kunci].janji;
+  var o = WA[kunci] = { url: '' };
+  o.janji = api(params).then(function (d) { o.url = d.url; return d.url; }, function (e) { delete WA[kunci]; throw e; });
+  o.janji.catch(function () {});
+  return o.janji;
 }
+function bukaLinkWa(btn, kunci, params) {
+  var siap = WA[kunci] && WA[kunci].url;
+  if (siap) { var w = window.open(siap, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = siap; return; }
+  // belum siap: tunggu sebentar, lalu buka di halaman ini (tanpa tab kosong)
+  btn.disabled = true; toast('Membuka WhatsApp…');
+  siapkanWa(kunci, params).then(function (url) { btn.disabled = false; location.href = url; })
+    .catch(function () { btn.disabled = false; toast('WhatsApp belum bisa dibuka, coba lagi.'); });
+}
+function bukaWaPrg(btn) { bukaLinkWa(btn, 'p' + btn.dataset.id, { api: 'wa', program: btn.dataset.id }); }
 
 // ---------- detail ----------
 function bukaDetail(i, dariRiwayat) {
@@ -556,10 +572,12 @@ function salin() {
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(no).then(ok, manual); else manual();
 }
-function bukaWa(btn) {
-  var w = window.open('', '_blank'); btn.disabled = true;
-  api({ api: 'wa' }).then(function (d) { btn.disabled = false; if (w) w.location.href = d.url; else location.href = d.url; })
-    .catch(function () { btn.disabled = false; if (w) w.close(); toast('WhatsApp belum bisa dibuka, coba lagi.'); });
+function bukaWa(btn) { bukaLinkWa(btn, 'infaq', { api: 'wa' }); }
+function amatiWaInfaq() {
+  var el = document.querySelector('[data-act="wa"]'); if (!el || WA.infaq) return;
+  if (!window.IntersectionObserver) return siapkanWa('infaq', { api: 'wa' });
+  var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); siapkanWa('infaq', { api: 'wa' }); } }, { rootMargin: '300px' });
+  io.observe(el);
 }
 function bagikan() {
   var base = location.origin + location.pathname, url, teks;
