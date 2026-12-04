@@ -1,10 +1,10 @@
 // Fitur Dzikir & Doa untuk halaman laporan kas Musholla Abu Bakar.
-// Data bacaan: dzikir-*.json (sumber Bekal Islam). Progres disimpan di HP (localStorage).
+// Data bacaan: data/dzikir-*.json (sumber Bekal Islam). Progres disimpan di HP (localStorage).
 (function () {
   var KOLEKSI = [
-    { id: 'pagi', file: 'dzikir-pagi.json', judul: 'Dzikir Pagi', ikon: 'sun', bg: '#FFF3D6', fg: '#9A6700', ket: 'dibaca di pagi hari' },
-    { id: 'petang', file: 'dzikir-petang.json', judul: 'Dzikir Petang', ikon: 'sunset', bg: '#FDE7DE', fg: '#B54708', ket: 'dibaca di petang hari' },
-    { id: 'sholat', file: 'dzikir-setelah-sholat.json', judul: 'Dzikir Setelah Sholat', ikon: 'mosque', bg: '#E7F1FB', fg: '#1D5FA8', ket: 'termasuk witir dan dhuha' }
+    { id: 'pagi', file: 'data/dzikir-pagi.json', judul: 'Dzikir Pagi', ikon: 'sun', bg: '#FFF3D6', fg: '#9A6700', ket: 'dibaca di pagi hari' },
+    { id: 'petang', file: 'data/dzikir-petang.json', judul: 'Dzikir Petang', ikon: 'sunset', bg: '#FDE7DE', fg: '#B54708', ket: 'dibaca di petang hari' },
+    { id: 'sholat', file: 'data/dzikir-setelah-sholat.json', judul: 'Dzikir Setelah Sholat', ikon: 'mosque', bg: '#E7F1FB', fg: '#1D5FA8', ket: 'termasuk witir dan dhuha' }
   ];
   var JUMLAH = { pagi: 19, petang: 17, sholat: 12 };
   var IKON = {

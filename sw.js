@@ -1,10 +1,11 @@
 // Service worker: menyimpan halaman, font, dan bacaan Dzikir di HP supaya cepat dan bisa dibuka tanpa internet.
 // Angka kas tetap diambil terbaru dari internet setiap kali dibuka.
-var VERSI = 'abubakar-v7';
+var VERSI = 'abubakar-v8';
 var INTI = [
-  './', 'index.html', 'config.js', 'data.json', 'dzikir.js', 'manifest.webmanifest?v=5',
-  'dzikir-pagi.json', 'dzikir-petang.json', 'dzikir-setelah-sholat.json',
-  'kfgqpc-hafs.woff2', 'logo-white.png', 'app-icon2-192.png', 'icon.png'
+  './', 'index.html', 'config.js', 'data.json', 'manifest.webmanifest?v=6',
+  'css/style.css', 'js/app.js', 'js/dzikir.js',
+  'data/dzikir-pagi.json', 'data/dzikir-petang.json', 'data/dzikir-setelah-sholat.json',
+  'fonts/kfgqpc-hafs.woff2', 'img/logo-white.png', 'img/app-icon2-192.png'
 ];
 
 self.addEventListener('install', function (e) {
@@ -63,6 +64,6 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') { e.respondWith(internetDulu(req, './')); return; }
   var file = url.pathname.split('/').pop();
   if (/\.(png|woff2)$/.test(file) || /^dzikir-.*\.json$/.test(file)) { e.respondWith(simpananDulu(req)); return; }
-  // index.html, config.js, dzikir.js, data.json, manifest: internet dulu.
+  // index.html, css, js, config.js, data.json, manifest: internet dulu.
   e.respondWith(internetDulu(req));
 });
