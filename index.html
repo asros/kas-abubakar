@@ -16,9 +16,9 @@
 <meta property="og:image:alt" content="Logo Musholla Abu Bakar, Cluster The Trust The Oso">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F766E">
-<link rel="icon" href="app-icon-192.png">
-<link rel="apple-touch-icon" href="app-icon-180.png">
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" href="app-icon2-192.png">
+<link rel="apple-touch-icon" href="app-icon2-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -214,7 +214,7 @@ try { var t0 = +localStorage.getItem('kasPasangTutup.v1') || 0;
 </head>
 <body>
 <div class="wrap" id="app">
-  <div class="pbar awal"><button class="x" data-act="pasang-tutup" aria-label="Tutup">×</button><img src="app-icon-192.png" alt=""><span class="m"><b>Pasang aplikasi Abu Bakar</b><span>Buka kas dan Dzikir dari layar utama</span></span><button class="pill" data-act="pasang">Pasang</button></div>
+  <div class="pbar awal"><button class="x" data-act="pasang-tutup" aria-label="Tutup">×</button><img src="app-icon2-192.png" alt=""><span class="m"><b>Pasang aplikasi Abu Bakar</b><span>Buka kas dan Dzikir dari layar utama</span></span><button class="pill" data-act="pasang">Pasang</button></div>
   <div class="hero" aria-busy="true">
     <img class="logo" src="logo-white.png" alt="Musholla Abu Bakar, Cluster The Trust The Oso" width="152" height="34">
     <div class="bism rx" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div>
@@ -334,7 +334,7 @@ function render() {
   var d = S.data, tx = d.tx;
   var saldoNow = d.saldoAwal + sum(tx, 'M') - sum(tx, 'K');
   var lastT = tx.length ? tx.reduce(function (a, x) { return x.t > a ? x.t : a; }, tx[0].t) : '';
-  var h = Pasang.tampilBar() ? '<div class="pbar" role="region" aria-label="Pasang aplikasi"><button class="x" data-act="pasang-tutup" aria-label="Tutup">×</button><img src="app-icon-192.png" alt=""><span class="m"><b>Pasang aplikasi Abu Bakar</b><span>Buka kas dan Dzikir dari layar utama</span></span><button class="pill" data-act="pasang">Pasang</button></div>' : '';
+  var h = Pasang.tampilBar() ? '<div class="pbar" role="region" aria-label="Pasang aplikasi"><button class="x" data-act="pasang-tutup" aria-label="Tutup">×</button><img src="app-icon2-192.png" alt=""><span class="m"><b>Pasang aplikasi Abu Bakar</b><span>Buka kas dan Dzikir dari layar utama</span></span><button class="pill" data-act="pasang">Pasang</button></div>' : '';
   h += '<div class="hero">';
   h += '<img class="logo" src="logo-white.png" alt="Musholla Abu Bakar, Cluster The Trust The Oso">';
   h += '<div class="bism rx" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div>';
@@ -504,7 +504,7 @@ function footer() {
   h += '<span class="hormat">Hormat kami,<br><b>Takmir Musholla Cluster The Trust</b></span></div>';
   // Bar atas sudah ditutup: tawaran pasang pindah ke paling bawah, tidak menempel.
   if (!Pasang.terpasang() && !Pasang.tampilBar()) {
-    h += '<button class="tx f-pasang" data-act="pasang"><span class="c" style="overflow:hidden"><img src="app-icon-192.png" alt="" width="40" height="40"></span><span class="m"><span class="t">Pasang aplikasi di HP</span><span class="s">Buka kas dan Dzikir dari layar utama</span></span>' + chev + '</button>';
+    h += '<button class="tx f-pasang" data-act="pasang"><span class="c" style="overflow:hidden"><img src="app-icon2-192.png" alt="" width="40" height="40"></span><span class="m"><span class="t">Pasang aplikasi di HP</span><span class="s">Buka kas dan Dzikir dari layar utama</span></span>' + chev + '</button>';
   }
   return h;
 }
