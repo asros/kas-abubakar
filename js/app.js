@@ -619,10 +619,7 @@ document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
   var a = el.dataset.act;
   if (a === 'tab') { S.tab = el.dataset.v; S.semua = false; try { localStorage.setItem('kasTab.v1', S.tab); } catch (e2) {} render(); simpanUrl(); }
-  else if (a === 'kas') {
-    var dariPrg = S.view !== 'kas'; S.view = 'kas'; if (dariPrg) render();
-    var lap = document.getElementById('laporan'); if (lap) lap.scrollIntoView({ behavior: dariPrg ? 'auto' : 'smooth', block: 'start' });
-  }
+  else if (a === 'kas') { if (S.view !== 'kas') { S.view = 'kas'; render(); } window.scrollTo(0, 0); }
   else if (a === 'program') {
     try { localStorage.setItem('kasProgramDilihat.v1', '1'); } catch (e2) {}
     S.view = 'program'; render(); window.scrollTo(0, 0);
