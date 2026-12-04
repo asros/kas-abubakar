@@ -249,3 +249,8 @@
   .p-bar { position: sticky; bottom: 0; margin-top: auto; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
   .p-list + .p-bar, .p-ket + .p-bar { margin-top: auto; }
   .dsheet > .p-list:last-of-type { margin-bottom: 16px; }
+  /* tepi deretan yang bisa digeser memudar, supaya chip/kartu tidak terpotong tajam */
+  .chips, .pstrip {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 32px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 32px), transparent 100%);
+  }
