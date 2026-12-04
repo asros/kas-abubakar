@@ -210,6 +210,9 @@ function daftarBulan() {
 }
 function daftarTahun() { var s = {}; daftarBulan().forEach(function (m) { s[m.slice(0, 4)] = 1; }); return Object.keys(s).sort(); }
 function saldoSebelum(t) { var b = S.data.tx.filter(function (x) { return x.t < t; }); return S.data.saldoAwal + sum(b, 'M') - sum(b, 'K'); }
+function waktuSalinan(iso) {
+  try { return new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB'; } catch (e) { return iso; }
+}
 function toast(msg) { var el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2600); }
 
 // ---------- data ----------
@@ -237,7 +240,7 @@ function render() {
   h += '<img class="logo" src="logo-white.png" alt="Musholla Abu Bakar, Cluster The Trust The Oso">';
   h += '<div class="bism rx" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div>';
   h += '<span class="h-l">Saldo kas saat ini</span><span class="h-v rx num">Rp ' + rp(saldoNow) + '</span>';
-  h += '<span class="h-s">' + (S.dariSimpanan ? '<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Memeriksa data terbaru…' : (lastT ? 'Transaksi terakhir ' + tglPanjang(lastT) : '')) + '</span>';
+  h += '<span class="h-s">' + (S.dariSimpanan ? '<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.35)" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Memeriksa data terbaru…' : (S.liveGagal && S.data.salinan ? 'Data per ' + waktuSalinan(S.data.salinan) : (lastT ? 'Transaksi terakhir ' + tglPanjang(lastT) : ''))) + '</span>';
   h += '<div class="actions" role="group" aria-label="Menu">';
   h += '<button class="act" data-act="tab" data-v="bulanan" aria-pressed="' + (S.tab === 'bulanan') + '"><span class="c">' + svg('wallet', '#fff', 22) + '</span>Bulanan</button>';
   h += '<button class="act" data-act="tab" data-v="tahunan" aria-pressed="' + (S.tab === 'tahunan') + '"><span class="c">' + svg('chart', '#fff', 22) + '</span>Tahunan</button>';
@@ -503,6 +506,7 @@ try { if (history.state && history.state.detail != null) history.replaceState(nu
     pakai(d, 'live');
   }).catch(function () {
     salinan.then(function (d) {
+      S.liveGagal = true;
       if (S.data) { S.dariSimpanan = false; render(); }
       else if (!pakai(d, 'salinan')) gagal();
       else { S.dariSimpanan = false; render(); }
