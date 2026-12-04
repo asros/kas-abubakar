@@ -17,7 +17,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abu Bakar">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600&family=Amiri:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +106,16 @@
   .btn { height: 48px; border: none; border-radius: 24px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; text-decoration: none; }
   .btn-soft { flex: 1; height: 44px; border: none; border-radius: 22px; background: var(--chip); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
   .btn-soft:disabled { color: #A9B0B7; cursor: default; }
+  .pasang { margin: 16px 16px 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; width: calc(100% - 32px); text-align: left; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .pasang img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .pasang b { display: block; font-size: 14px; font-weight: 600; }
+  .pasang small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .lembar-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+  .lembar { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+  .lembar h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .lembar ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--body); }
+  .lembar ol li + li { margin-top: 6px; }
+  .lembar .ik { display: inline-flex; vertical-align: -4px; }
   .sign { padding: 24px 16px 32px; font-size: 12px; color: var(--muted); text-align: center; }
   /* skeleton & states */
   .sk { background: rgba(255,255,255,.22); border-radius: 6px; animation: pulse 1.2s ease-in-out infinite; }
@@ -457,7 +472,9 @@ function footer() {
   }
   h += '<p class="p" style="font-size:12px;color:var(--muted);line-height:1.55">Mohon konfirmasi setelah melakukan transfer untuk memudahkan pencatatan, karena saat ini belum tersedia rekening khusus atas nama musholla.</p>';
   if (S.data.adaWa) h += '<button class="btn" data-act="wa">Konfirmasi via WhatsApp</button>';
-  h += '</div><div class="sign">Takmir Musholla Cluster The Trust</div>';
+  h += '</div>';
+  if (!Pasang.terpasang()) h += '<button class="pasang" data-act="pasang"><img src="icon-192.png" alt=""><span><b>Pasang aplikasi di HP</b><small>Buka laporan kas dan Dzikir langsung dari layar utama</small></span></button>';
+  h += '<div class="sign">Takmir Musholla Cluster The Trust</div>';
   return h;
 }
 
@@ -507,10 +524,54 @@ function mundur() {
 }
 window.addEventListener('popstate', function (e) {
   var st = e.state || {};
+  if (!st.pasang) Pasang.tutup();
   if (!st.viewer) tutupViewer();
   if (st.detail == null) { if (S.detail != null) tutupDetail(); }
   else if (S.detail !== st.detail && S.urutan[st.detail]) bukaDetail(st.detail, true);
 });
+
+// ---------- pasang aplikasi (PWA) ----------
+var Pasang = (function () {
+  var tawaran = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tawaran = e; });
+  window.addEventListener('appinstalled', function () {
+    tawaran = null; var b = document.querySelector('.pasang'); if (b) b.remove();
+    toast('Aplikasi terpasang di layar utama');
+  });
+  var ua = navigator.userAgent || '';
+  var iphone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var dalamApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|; wv\)/.test(ua);
+  function terpasang() {
+    return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  var ikBagikan = '<span class="ik"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>';
+  var ikMenu = '<span class="ik"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0F766E"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>';
+  function petunjuk() {
+    var langkah;
+    if (iphone) langkah = ['Buka halaman ini di <b>Safari</b>.', 'Ketuk tombol Bagikan ' + ikBagikan + ' di bagian bawah layar.', 'Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.'];
+    else if (dalamApp) langkah = ['Ketuk menu ' + ikMenu + ' di pojok kanan atas, lalu pilih <b>Buka di Chrome</b> (atau Buka di browser).', 'Di Chrome, ketuk menu ' + ikMenu + ' lagi.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.'];
+    else langkah = ['Ketuk menu ' + ikMenu + ' di pojok kanan atas browser.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.', 'Ketuk <b>Instal</b>.'];
+    var bg = document.createElement('div'); bg.className = 'lembar-bg';
+    bg.innerHTML = '<div class="lembar" role="dialog" aria-modal="true" aria-label="Cara memasang aplikasi"><h3>Pasang aplikasi di HP</h3><ol><li>' + langkah.join('</li><li>') + '</li></ol><button class="btn" data-tutup-lembar>Mengerti</button></div>';
+    bg.addEventListener('click', function (e) { if (e.target === bg || e.target.hasAttribute('data-tutup-lembar')) kembali(); });
+    document.body.appendChild(bg);
+    try { history.pushState({ pasang: true }, ''); } catch (e) {}
+  }
+  function kembali() { if (history.state && history.state.pasang) history.back(); else tutup(); }
+  function tutup() { var b = document.querySelector('.lembar-bg'); if (b) b.remove(); }
+  function mulai() {
+    if (tawaran) {
+      var t = tawaran; tawaran = null;
+      try { var pr = t.prompt(); if (pr && pr.catch) pr.catch(petunjuk); } catch (e) { petunjuk(); }
+      return;
+    }
+    petunjuk();
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  return { mulai: mulai, tutup: tutup, terpasang: terpasang };
+})();
 
 // ---------- aksi ----------
 function salin() {
@@ -564,6 +625,7 @@ document.addEventListener('click', function (e) {
     try { history.pushState({ detail: S.detail, viewer: true }, ''); } catch (e) {}
   }
   else if (a === 'salin') salin();
+  else if (a === 'pasang') Pasang.mulai();
   else if (a === 'wa') bukaWa(el);
 });
 document.addEventListener('keydown', function (e) {
