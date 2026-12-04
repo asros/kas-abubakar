@@ -336,7 +336,7 @@ function progres(p, kelas) { return '<div class="prog' + (kelas ? ' ' + kelas : 
 function jadwal(p, pendek) { var a = hariTeks(p.hari, pendek), b = pendek ? jamMulai(p.jam) : p.jam; return [a, b].filter(Boolean).join(pendek ? ', ' : ', '); }
 function cariPrg(id) { return (daftarProgram() || []).filter(function (p) { return String(p.id) === String(id); })[0]; }
 
-var GRADASI_PRG = ['linear-gradient(135deg,#EAF3FD,#C9DEF6)', 'linear-gradient(135deg,#FDEEF4,#F5C9DA)', 'linear-gradient(135deg,#EAF7EE,#C3E7CF)', 'linear-gradient(135deg,#FFF6E0,#F7DFA6)', 'linear-gradient(135deg,#EEF0FF,#CDD3FA)'];
+var GRADASI_PRG = ['linear-gradient(to right,#fff 0%,#EAF3FD 35%,#C9DEF6 100%)', 'linear-gradient(to right,#fff 0%,#FDEEF4 35%,#F5C9DA 100%)', 'linear-gradient(to right,#fff 0%,#EAF7EE 35%,#C3E7CF 100%)', 'linear-gradient(to right,#fff 0%,#FFF6E0 35%,#F7DFA6 100%)', 'linear-gradient(to right,#fff 0%,#EEF0FF 35%,#CDD3FA 100%)'];
 function gradasiPrg(p) { var rutin = daftarProgram().filter(function (x) { return x.jenis === 'rutin'; }); return GRADASI_PRG[Math.max(0, rutin.indexOf(p)) % GRADASI_PRG.length]; }
 function stripProgram(prog) {
   if (!prog || !prog.length) return '';
