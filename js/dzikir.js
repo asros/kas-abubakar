@@ -17,6 +17,15 @@
     up: '<path d="M6 15l6-6 6 6"/>',
     down: '<path d="M6 9l6 6 6-6"/>'
   };
+  // Ikon bacaan rutin: terisi gradasi, di dalam lingkaran lembut.
+  function ikon3d(jenis, uid) {
+    var g = { pagi: ['#FFD45C', '#F59E0B'], petang: ['#FDBA74', '#EA580C'], sholat: ['#7DD3FC', '#2563EB'] }[jenis], id = 'dzg' + jenis + uid, u = 'url(#' + id + ')';
+    var b;
+    if (jenis === 'pagi') b = '<circle cx="12" cy="12" r="5" fill="' + u + '"/><g stroke="' + u + '" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g><circle cx="10.4" cy="10.4" r="1.6" fill="#fff" opacity=".55"/>';
+    else if (jenis === 'petang') b = '<path d="M5 16a7 7 0 0 1 14 0z" fill="' + u + '"/><rect x="3" y="17" width="18" height="2.2" rx="1.1" fill="' + u + '"/><rect x="6" y="20.4" width="12" height="1.8" rx=".9" fill="' + u + '" opacity=".6"/><g stroke="' + u + '" stroke-width="2" stroke-linecap="round"><path d="M12 4v3M5.6 7.6l1.6 1.6M18.4 7.6l-1.6 1.6"/></g><ellipse cx="10" cy="12.6" rx="1.8" ry="1.1" fill="#fff" opacity=".5"/>';
+    else b = '<path d="M12 3.5c-3.9 2-6.5 4.8-6.5 8.3V21h13v-9.2c0-3.5-2.6-6.3-6.5-8.3z" fill="' + u + '"/><path d="M12 1.8v2.4" stroke="' + u + '" stroke-width="2" stroke-linecap="round"/><path d="M10 21v-4a2 2 0 0 1 4 0v4z" fill="#fff" opacity=".85"/><ellipse cx="9.6" cy="10" rx="1.4" ry="2.4" fill="#fff" opacity=".45"/>';
+    return '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient></defs>' + b + '</svg>';
+  }
   function ik(n, c, s, w) { return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IKON[n] + '</svg>'; }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -88,7 +97,7 @@
         var p = progres(k.id), pill = '';
         if (p && p.selesai) pill = '<span class="dz-pill ok">' + ik('check', '#157F3D', 14, 2.4) + 'Selesai</span>';
         else if (p) pill = '<span class="dz-pill">Lanjut ' + (p.i + 1) + '/' + JUMLAH[k.id] + '</span>';
-        h += '<button class="dz-kol" data-dz="baca" data-k="' + k.id + '"><span class="c" style="background:' + k.bg + '">' + ik(k.ikon, k.fg, 24) + '</span>' +
+        h += '<button class="dz-kol" data-dz="baca" data-k="' + k.id + '"><span class="c bulat" style="background:radial-gradient(circle at 30% 25%,#fff 0%,' + k.bg + ' 70%)">' + ikon3d(k.id, 'hub') + '</span>' +
           '<span class="m"><span class="t">' + k.judul + '</span><span class="s">' + JUMLAH[k.id] + ' bacaan, ' + k.ket + '</span></span>' + pill + ik('right', '#9CA3AF', 18, 2) + '</button>';
       });
       h += '<div class="dz-sumber">Sumber bacaan, terjemahan, dan penjelasan: Bekal Islam (bekalislam.online).</div></div></div></div>';
