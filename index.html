@@ -258,9 +258,24 @@ function render() {
   h += '</div></div><div class="sheet">';
   h += S.tab === 'bulanan' ? renderBulanan() : renderTahunan();
   h += footer() + '</div>';
+  // Simpan posisi geser chip sebelum digambar ulang, supaya deretan chip tidak melompat.
+  var lama = document.querySelector('.chips'), geserLama = lama ? lama.scrollLeft : null, kunciLama = S.kunciChip;
   document.getElementById('app').innerHTML = h;
-  var sel = document.querySelector('.chip[aria-pressed="true"]');
-  if (sel && sel.scrollIntoView) sel.parentNode.scrollLeft = sel.offsetLeft - sel.parentNode.clientWidth / 2 + sel.clientWidth / 2;
+  var c = document.querySelector('.chips'), sel = c && c.querySelector('.chip[aria-pressed="true"]');
+  S.kunciChip = S.tab;
+  if (c && sel) {
+    var cr = c.getBoundingClientRect(), sr;
+    if (geserLama != null && kunciLama === S.tab) {
+      c.scrollLeft = geserLama;
+      sr = sel.getBoundingClientRect();
+      // geser seperlunya hanya bila chip terpilih terpotong di tepi
+      if (sr.left < cr.left + 16) c.scrollLeft += sr.left - cr.left - 16;
+      else if (sr.right > cr.right - 16) c.scrollLeft += sr.right - cr.right + 16;
+    } else {
+      sr = sel.getBoundingClientRect();
+      c.scrollLeft += (sr.left + sr.width / 2) - (cr.left + cr.width / 2);
+    }
+  }
 }
 
 function chips(list, cur, label) {
