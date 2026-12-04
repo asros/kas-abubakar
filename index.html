@@ -97,26 +97,35 @@
   .chart { padding: 12px 16px 0; }
   .months { display: flex; justify-content: space-between; padding: 2px 4px 0; font-size: 11px; color: var(--muted); }
   /* footer */
-  .foot { padding: 28px 16px 0; display: flex; flex-direction: column; gap: 8px; }
-  .foot .t { font-size: 16px; font-weight: 600; }
   .p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--body); }
-  .infaq { margin: 24px 16px 0; padding: 16px; border-radius: 16px; background: var(--teal-soft); display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
-  .rek { background: #fff; border-radius: 12px; padding: 12px 8px 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .pill { height: 36px; padding: 0 16px; border: none; border-radius: 18px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pill { height: 34px; padding: 0 16px; border: none; border-radius: 17px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; font-family: inherit; }
+  .f-sec { padding: 28px 16px 0; display: flex; flex-direction: column; gap: 6px; scroll-margin-top: 64px; }
+  .f-sec .t { font-size: 16px; font-weight: 600; }
+  .f-rows { margin-top: 12px; border-top: 1px solid var(--line); }
+  .f-note { margin: 0; padding: 10px 16px 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+  .tutup { margin: 32px 16px 0; padding: 24px 0 40px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .tutup .t { font-size: 16px; font-weight: 600; }
+  .kutip { margin-top: 8px; padding: 4px 0 4px 14px; border-left: 3px solid var(--teal); display: flex; flex-direction: column; gap: 2px; }
+  .kutip .kar { font-size: 20px; font-weight: 500; color: var(--teal); text-align: left; }
+  .kutip .s { font-size: 12px; color: var(--muted); }
+  .hormat { margin-top: 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .hormat b { color: var(--ink); font-weight: 600; }
+  .pbar { position: sticky; top: 0; z-index: 5; height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 4px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .pbar .x { width: 32px; height: 32px; border: none; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; flex-shrink: 0; padding: 0; }
+  .pbar img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+  .pbar .m { flex-grow: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .pbar .m b { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .pbar .m span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbar .pill { height: 30px; padding: 0 14px; }
   .btn { height: 48px; border: none; border-radius: 24px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; text-decoration: none; }
   .btn-soft { flex: 1; height: 44px; border: none; border-radius: 22px; background: var(--chip); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
   .btn-soft:disabled { color: #A9B0B7; cursor: default; }
-  .pasang { margin: 16px 16px 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; width: calc(100% - 32px); text-align: left; cursor: pointer; font-family: inherit; color: var(--ink); }
-  .pasang img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
-  .pasang b { display: block; font-size: 14px; font-weight: 600; }
-  .pasang small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
   .lembar-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
   .lembar { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
   .lembar h3 { margin: 0; font-size: 17px; font-weight: 600; }
   .lembar ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--body); }
   .lembar ol li + li { margin-top: 6px; }
   .lembar .ik { display: inline-flex; vertical-align: -4px; }
-  .sign { padding: 24px 16px 32px; font-size: 12px; color: var(--muted); text-align: center; }
   /* skeleton & states */
   .sk { background: rgba(255,255,255,.22); border-radius: 6px; animation: pulse 1.2s ease-in-out infinite; }
   .sk2 { background: #ECEEF0; border-radius: 6px; animation: pulse 1.2s ease-in-out infinite; }
@@ -311,7 +320,8 @@ function render() {
   var d = S.data, tx = d.tx;
   var saldoNow = d.saldoAwal + sum(tx, 'M') - sum(tx, 'K');
   var lastT = tx.length ? tx.reduce(function (a, x) { return x.t > a ? x.t : a; }, tx[0].t) : '';
-  var h = '<div class="hero">';
+  var h = Pasang.tampilBar() ? '<div class="pbar" role="region" aria-label="Pasang aplikasi"><button class="x" data-act="pasang-tutup" aria-label="Tutup">×</button><img src="app-icon-192.png" alt=""><span class="m"><b>Pasang aplikasi Abu Bakar</b><span>Buka kas dan Dzikir dari layar utama</span></span><button class="pill" data-act="pasang">Pasang</button></div>' : '';
+  h += '<div class="hero">';
   h += '<img class="logo" src="logo-white.png" alt="Musholla Abu Bakar, Cluster The Trust The Oso">';
   h += '<div class="bism rx" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div>';
   h += '<span class="h-l">Saldo kas saat ini</span><span class="h-v rx num">Rp ' + rp(saldoNow) + '</span>';
@@ -463,18 +473,21 @@ function renderTahunan() {
 
 function footer() {
   var rk = S.data.rekening;
-  var h = '<div class="foot"><span class="t">Terima kasih</span><p class="p">' + esc(INTRO_FOOT) + '</p><span class="rx" lang="ar" dir="rtl" style="font-size:20px;font-weight:500;color:var(--teal);align-self:flex-start">جزاكم الله خيرا كثيرا</span></div>';
-  h += '<div class="infaq" id="infaq"><span style="font-size:16px;font-weight:600">Infaq untuk musholla</span>';
-  h += '<p class="p">Bagi Bapak/Ibu yang ingin berinfaq, dapat langsung memasukkan ke kotak amal musholla atau melalui transfer ke rekening berikut:</p>';
+  var bank = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>';
+  var wa = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#157F3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-.8-.4-1.4-1-1.8-1.8l.8-1-1-2L9 9.5z" fill="#157F3D" stroke="none"/></svg>';
+  var chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9B0B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  var h = '<div class="f-sec" id="infaq"><span class="t">Infaq untuk musholla</span>';
+  h += '<p class="p">Bagi Bapak/Ibu yang ingin berinfaq, dapat langsung memasukkan ke kotak amal musholla atau melalui transfer ke rekening berikut:</p></div>';
+  h += '<div class="f-rows">';
   if (rk && rk.no) {
-    h += '<div class="rek"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:var(--muted)">' + esc(rk.bank) + '</span><span class="rx num" style="font-size:20px;font-weight:600;letter-spacing:.5px">' + esc(rk.no) + '</span><span style="font-size:12px;color:var(--muted)">a.n. ' + esc(rk.an) + '</span></span>';
+    h += '<div class="tx"><span class="c" style="background:var(--icon-bg)">' + bank + '</span><span class="m"><span class="rx num" style="font-size:17px;font-weight:600;letter-spacing:.4px">' + esc(rk.no) + '</span><span class="s">' + esc(rk.bank) + ' · a.n. ' + esc(rk.an) + '</span></span>';
     h += '<button class="pill" data-act="salin" aria-label="Salin nomor rekening">Salin</button></div>';
   }
-  h += '<p class="p" style="font-size:12px;color:var(--muted);line-height:1.55">Mohon konfirmasi setelah melakukan transfer untuk memudahkan pencatatan, karena saat ini belum tersedia rekening khusus atas nama musholla.</p>';
-  if (S.data.adaWa) h += '<button class="btn" data-act="wa">Konfirmasi via WhatsApp</button>';
-  h += '</div>';
-  if (!Pasang.terpasang()) h += '<button class="pasang" data-act="pasang"><img src="app-icon-192.png" alt=""><span><b>Pasang aplikasi di HP</b><small>Buka laporan kas dan Dzikir langsung dari layar utama</small></span></button>';
-  h += '<div class="sign">Takmir Musholla Cluster The Trust</div>';
+  if (S.data.adaWa) h += '<button class="tx" data-act="wa"><span class="c" style="background:var(--green-bg)">' + wa + '</span><span class="m"><span class="t">Konfirmasi via WhatsApp</span><span class="s">Kirim bukti transfer ke takmir</span></span>' + chev + '</button>';
+  h += '</div><p class="f-note">Mohon konfirmasi setelah melakukan transfer untuk memudahkan pencatatan, karena saat ini belum tersedia rekening khusus atas nama musholla.</p>';
+  h += '<div class="tutup"><span class="t">Terima kasih</span><p class="p">' + esc(INTRO_FOOT) + '</p>';
+  h += '<div class="kutip"><span class="kar rx" lang="ar" dir="rtl">جزاكم الله خيرا كثيرا</span><span class="s">Semoga Allah membalas dengan kebaikan yang banyak</span></div>';
+  h += '<span class="hormat">Hormat kami,<br><b>Takmir Musholla Cluster The Trust</b></span></div>';
   return h;
 }
 
@@ -535,7 +548,7 @@ var Pasang = (function () {
   var tawaran = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tawaran = e; });
   window.addEventListener('appinstalled', function () {
-    tawaran = null; var b = document.querySelector('.pasang'); if (b) b.remove();
+    tawaran = null; var b = document.querySelector('.pbar'); if (b) b.remove();
     toast('Aplikasi terpasang di layar utama');
   });
   var ua = navigator.userAgent || '';
@@ -570,7 +583,18 @@ var Pasang = (function () {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
-  return { mulai: mulai, tutup: tutup, terpasang: terpasang };
+  // Bar di atas: tidak tampil kalau sudah terpasang, atau ditutup dalam 14 hari terakhir.
+  var KUNCI_TUTUP = 'kasPasangTutup.v1';
+  function tampilBar() {
+    if (terpasang()) return false;
+    var t = 0; try { t = +localStorage.getItem(KUNCI_TUTUP) || 0; } catch (e) {}
+    return Date.now() - t > 14 * 864e5;
+  }
+  function tutupBar() {
+    try { localStorage.setItem(KUNCI_TUTUP, String(Date.now())); } catch (e) {}
+    var b = document.querySelector('.pbar'); if (b) b.remove();
+  }
+  return { mulai: mulai, tutup: tutup, terpasang: terpasang, tampilBar: tampilBar, tutupBar: tutupBar };
 })();
 
 // ---------- aksi ----------
@@ -626,6 +650,7 @@ document.addEventListener('click', function (e) {
   }
   else if (a === 'salin') salin();
   else if (a === 'pasang') Pasang.mulai();
+  else if (a === 'pasang-tutup') Pasang.tutupBar();
   else if (a === 'wa') bukaWa(el);
 });
 document.addEventListener('keydown', function (e) {

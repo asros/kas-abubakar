@@ -1,6 +1,6 @@
 // Service worker: menyimpan halaman, font, dan bacaan Dzikir di HP supaya cepat dan bisa dibuka tanpa internet.
 // Angka kas tetap diambil terbaru dari internet setiap kali dibuka.
-var VERSI = 'abubakar-v2';
+var VERSI = 'abubakar-v3';
 var INTI = [
   './', 'index.html', 'config.js', 'data.json', 'dzikir.js', 'manifest.webmanifest?v=2',
   'dzikir-pagi.json', 'dzikir-petang.json', 'dzikir-setelah-sholat.json',
