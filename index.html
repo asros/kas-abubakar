@@ -82,8 +82,10 @@
   .seg button { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
   .cmp { font-size: 11px; color: var(--muted); }
-  .insight { margin: 16px 16px 0; padding: 12px 14px; border-radius: 12px; background: var(--band); font-size: 13px; line-height: 1.5; color: var(--body); }
-  .insight b { color: var(--ink); font-weight: 600; }
+  .top { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; font-size: 13px; }
+  .top .l { color: var(--muted); flex-shrink: 0; }
+  .top .v { text-align: right; color: var(--ink); }
+  .top b { font-weight: 600; }
   .more { display: block; width: 100%; padding: 14px 16px; border: none; border-bottom: 1px solid var(--line); background: #fff; color: var(--teal); font-size: 14px; font-weight: 600; cursor: pointer; }
   .empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 14px; }
   .jrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
@@ -309,13 +311,13 @@ function renderBulanan() {
     jenis.forEach(function (j) { h += '<div style="width:' + j.p + '%;background:' + j.c + '"></div>'; });
     h += '</div><div class="legend">';
     jenis.forEach(function (j) { h += '<span><span class="dot" style="background:' + j.c + '"></span>' + esc(j.n) + ' ' + jt(j.v) + '</span>'; });
-    h += '</div></div>';
+    h += '</div>';
+    var kelM = tx.filter(function (x) { return x.k === 'K'; });
+    var top = kelM.reduce(function (a, x) { return x.j > a.j ? x : a; }, kelM[0]);
+    h += '<div class="top"><span class="l">Terbesar</span><span class="v">' + esc(top.d) + ' · <b class="num">Rp ' + rp(top.j) + '</b></span></div>';
+    h += '</div>';
   }
   var kel = tx.filter(function (x) { return x.k === 'K'; });
-  if (kel.length) {
-    var top = kel.reduce(function (a, x) { return x.j > a.j ? x : a; }, kel[0]);
-    h += '<div class="insight">Pengeluaran terbesar bulan ini: <b>' + esc(top.d) + ' Rp ' + rp(top.j) + '</b> (' + esc(top.je) + ').</div>';
-  }
   h += '<div class="sec"><span class="t">Mutasi ' + BULAN[+m.slice(5, 7) - 1] + '</span><span class="s">' + tx.length + ' transaksi</span></div>';
   if (!tx.length) return h + '<div class="empty">Belum ada transaksi di bulan ini.</div>';
   var f = S.filter || 'semua';
