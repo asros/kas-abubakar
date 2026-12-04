@@ -1,0 +1,6 @@
+kfgqpc-hafs.woff2: KFGQPC Uthmanic Script HAFS (v18)
+Hak cipta: King Fahd Glorious Qur'an Printing Complex (KFGQPC), Madinah.
+Lisensi: KFGQPC end-user license. Font boleh dipakai, disalin, dan disebarkan tanpa biaya,
+dengan syarat font tidak diubah dan tidak dijual. Sumber: https://fonts.qurancomplex.gov.sa
+
+Teks dzikir, terjemahan, dan penjelasan (dzikir-*.json): Bekal Islam (bekalislam.online).
