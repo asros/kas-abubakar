@@ -132,7 +132,7 @@ function render() {
     h += '<div class="tabs" role="tablist" aria-label="Pilih laporan"><button role="tab" data-act="tab" data-v="bulanan" aria-selected="' + (S.tab === 'bulanan') + '">Bulanan</button><button role="tab" data-act="tab" data-v="tahunan" aria-selected="' + (S.tab === 'tahunan') + '">Tahunan</button></div>';
     h += S.tab === 'bulanan' ? renderBulanan() : renderTahunan();
   }
-  h += '<div class="sep"></div>' + footer() + '</div>';
+  h += (S.view === 'program' ? '' : '<div class="sep"></div>' + footer()) + '</div>';
   // Simpan posisi geser chip sebelum digambar ulang, supaya deretan chip tidak melompat.
   var lama = document.querySelector('.chips'), geserLama = lama ? lama.scrollLeft : null, kunciLama = S.kunciChip;
   var strip = document.querySelector('.pstrip'), geserStrip = strip ? strip.scrollLeft : 0;
@@ -340,10 +340,10 @@ function stripProgram(prog) {
   var h = '<div class="sec ps"><span class="t">Program berjalan</span></div><div class="pstrip" role="list">';
   prog.forEach(function (p) {
     if (p.jenis === 'dana') {
-      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:linear-gradient(135deg,#EEF7F6,#CFE7E3)"><span class="r"><span class="c">' + svg('uluran', '#0F766E', 22) + '</span><span class="m"><span class="t" style="color:#0F766E">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
+      h += '<button class="pk dana" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:linear-gradient(135deg,#EEF7F6,#CFE7E3)"><span class="bg-ik">' + svg('uluran', '#0F766E', 96) + '</span><span class="r"><span class="m"><span class="t" style="color:#0F766E">' + esc(p.nama) + '</span><span class="s"><b class="num">Rp ' + jt(p.terkumpul) + '</b>' + (p.target ? ' dari Rp ' + jt(p.target) : '') + '</span></span></span>' + (p.target ? progres(p) : '') + '</button>';
     } else {
       var w = warnaPrg(p);
-      h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:' + gradasiPrg(p) + '"><span class="c">' + svg(ikonPrg(p), w[1], 22) + '</span><span class="m"><span class="t" style="color:' + w[1] + '">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
+      h += '<button class="pk" role="listitem" data-act="prg" data-id="' + p.id + '" style="background:' + gradasiPrg(p) + '"><span class="bg-ik">' + svg(ikonPrg(p), w[1], 96) + '</span><span class="m"><span class="t" style="color:' + w[1] + '">' + esc(p.nama) + (hariIniAda(p) ? '<span class="hari-ini">Hari ini</span>' : '') + '</span><span class="s">' + esc(jadwal(p, true)) + '</span></span></button>';
     }
   });
   return h + '</div><div class="sep"></div>';

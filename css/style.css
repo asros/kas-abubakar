@@ -269,3 +269,9 @@
   .abu .chips { margin: 0 16px; }
   .abu .ringkas { margin-top: 0; }
   .abu .stack { padding: 4px 16px 14px; }
+  /* ikon program sebagai latar di pojok kanan bawah kartu */
+  .pk { position: relative; overflow: hidden; width: 200px; padding: 10px 14px; }
+  .pk.dana { width: 272px; }
+  .pk .bg-ik { position: absolute; right: -10px; bottom: -16px; opacity: .2; pointer-events: none; line-height: 0; }
+  .pk .m, .pk .r, .pk .prog { position: relative; }
+  .pk.dana .prog { margin-right: 84px; }
